@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第7課：日本留学生活大採購 (最終修正版)</title>
+    <style>
+        :root {
+            --color-elec: #0084ff;  /* 蓝 */
+            --color-food: #2ecc71;  /* 绿 */
+            --color-daily: #e67e22; /* 橙 */
+            --color-cafe: #9b59b6;  /* 紫 */
+            --bg: #f7f9fc;
+            --text: #333;
+        }
+        body { font-family: "Hiragino Kaku Gothic Pro", "Meiryo", sans-serif; margin: 0; padding: 0; background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
+        
+        /* 顶部导航と标题 */
+        .header { background-color: #333; color: white; padding: 15px; text-align: center; font-size: 1.2em; position: fixed; top: 0; width: 100%; z-index: 100; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .container { max-width: 900px; margin: 80px auto 20px auto; padding: 15px; }
+        .scene { display: none; animation: fadeIn 0.5s; }
+        #scene-electronics { display: block; } 
+        
+        /* 对话框と提示 */
+        .dialogue-box { background: white; border-left: 5px solid; padding: 15px; margin-bottom: 20px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .highlight { color: #e74c3c; font-weight: bold; }
+        
+        /* Tab 切换 */
+        .tab-menu { display: flex; justify-content: center; margin-bottom: 15px; }
+        .tab-btn { padding: 10px 15px; margin: 0 5px; border: none; background: #ddd; cursor: pointer; border-radius: 5px; font-weight: bold; transition: 0.2s; }
+        .tab-btn.active { background: var(--color-food); color: white; } 
+
+        /* 商品卡片布局 */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 15px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; border: 2px solid transparent; transition: all 0.2s; }
+        .icon { font-size: 40px; display: block; margin-bottom: 5px; }
+        .name { font-weight: bold; font-size: 1.1em; display: block; }
+        .price { color: #e74c3c; font-weight: bold; margin: 5px 0 10px 0; }
+
+        /* 底部操作栏 */
+        .footer { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 15px; border-top: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 100; }
+        .footer-buttons { display: flex; gap: 10px; }
+        
+        .nav-btn { color: white; padding: 10px 20px; border-radius: 30px; }
+        .next-stage-btn { background-color: var(--color-elec); }
+        .prev-stage-btn { background-color: #555; } 
+        
+        /* 颜色类，用于动态变化 */
+        .clerk-dialog { border-color: var(--color-elec); }
+        .friend-dialog { border-color: var(--color-food); }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <span id="page-title">🏢家電＆文具売り場</span>
+</div>
+
+<div class="container">
+    <div id="scene-electronics" class="scene">
+        <div class="dialogue-box clerk-dialog" style="border-color:var(--color-elec);">
+            <strong>👩🏻 店員：</strong>いらっしゃいませ。新しい<span class="highlight">ノートパソコン</span>は<span class="highlight">あります</span>。<br>
+                  </div>
+        
+        <div class="dialogue-box friend-dialog" style="border-color:var(--color-elec);">
+            <strong>🧑‍🤝‍🧑 友：</strong><span class="highlight">文房具</span>を<span class="highlight">買いましょう</span>。<br>
+        </div>
+
+        <div class="grid">
+            <div class="card" style="border-color:var(--color-elec);">
+                <span class="icon">💻</span>
+                <span class="name">ノートパソコン</span>
+                <span class="price">85,000円</span>
+                <span style="font-size:0.9em;">機能がとても<span class="highlight">簡単</span>で<span class="highlight">便利です</span>。</span>
+                <button class="btn-buy" style="background:var(--color-elec);" onclick="buy('ノートパソコン', 85000)">これを買います</button>
+                <button class="btn-buy" style="background:#555; margin-top:5px;" onclick="interact('clerk', 'ノートパソコン', '機能')">店員に聞きます</button>
+            </div>
+            
+            <div class="card" style="border-color:var(--color-elec);">
+                <span class="icon">🖊️</span>
+                <span class="name">ボールペン</span>
+                <span class="price">100円</span>
+                <span style="font-size:0.9em;">毎日<span class="highlight">使います</span>。新品が<span class="highlight">あります</span>。</span>
+                <button class="btn-buy" style="background:var(--color-elec);" onclick="buy('ボールペン', 100)">これを買います</button>
+                <button class="btn-buy" style="background:#555; margin-top:5px;" onclick="interact('friend', 'ボールペン', '好き')">友達に聞きます</button>
+            </div>
+
+            <div class="card" style="border-color:var(--color-elec);">
+                <span class="icon">✏️</span>
+                <span class="name">シャープペンシル</span>
+                <span class="price">250円</span>
+                <span style="font-size:0.9em;">この<span class="highlight">値段</span>はとても<span class="highlight">高くないですよ</span>。</span>
+                <button class="btn-buy" style="background:var(--color-elec);" onclick="buy('シャープペンシル', 250)">これを買います</button>
+            </div>
+            
+            <div class="card" style="border-color:var(--color-elec);">
+                <span class="icon">🧴</span>
+                <span class="name">修正液</span>
+                <span class="price">180円</span>
+                <span style="font-size:0.9em;">宿題を書く時にに<span class="highlight">よく使います</span>。</span>
+                <button class="btn-buy" style="background:var(--color-elec);" onclick="buy('修正液', 180)">これを買います</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scene-food" class="scene">
+        <div class="dialogue-box clerk-dialog" style="border-color:var(--color-food);">
+            <strong>👩🏻 店員：</strong>いらっしゃいませ。おいしい<span class="highlight">野菜</span>が<span class="highlight">たくさんあります</span>。
+        </div>
+        
+        <div class="dialogue-box friend-dialog" style="border-color:var(--color-food);">
+            <strong>🧑‍🤝‍🧑 友：</strong>私、<span class="highlight">果物</span>が<span class="highlight">好きです</span>。<span class="highlight">肉</span>と<span class="highlight">魚</span>と、<span class="highlight">どちら</span>を<span class="highlight">買いますか</span>。
+        </div>
+        
+        <div class="tab-menu" id="food-tabs">
+            <button class="tab-btn active" style="background:var(--color-food);" onclick="changeTab('food', 'fruit', event)">🍎 果物</button>
+            <button class="tab-btn" onclick="changeTab('food', 'veg', event)">🥕 野菜</button>
+            <button class="tab-btn" onclick="changeTab('food', 'meat', event)">🥩 肉・魚</button>
+            <button class="tab-btn" onclick="changeTab('food', 'drink', event)">🥤 飲み物</button>
+        </div>
+
+        <div class="grid" id="food-grid">
+            </div>
+    </div>
+
+    <div id="scene-daily" class="scene">
+        <div class="dialogue-box friend-dialog" style="border-color:var(--color-daily);">
+            <strong>🧑‍🤝‍🧑 友：</strong>このシャンプーは<span class="highlight">匂いがいいです</span>ね。<span class="highlight">買いますか</span>。
+        </div>
+        
+        <div class="dialogue-box clerk-dialog" style="border-color:var(--color-daily);">
+            <strong>👩🏻 店員：</strong><span class="highlight">日用品</span>は<span class="highlight">2階</span>に<span class="highlight">あります</span>。この<span class="highlight">タオル</span>はとても<span class="highlight">ふわふわです</span>。
+        </div>
+        
+        <div class="tab-menu" id="daily-tabs">
+            <button class="tab-btn active" style="background:var(--color-daily);" onclick="changeTab('daily', 'cosme', event)">💄 化粧品</button>
+            <button class="tab-btn" onclick="changeTab('daily', 'clean', event)">🛁 洗面用品</button>
+            <button class="tab-btn" onclick="changeTab('daily', 'accessory', event)">🧤 服飾</button>
+        </div>
+
+        <div class="grid" id="daily-grid">
+            </div>
+    </div>
+    
+    <div id="scene-cafe" class="scene">
+        <div class="dialogue-box friend-dialog" style="border-color:var(--color-cafe);">
+            <strong>🧑‍🤝‍🧑 友：</strong>ここで<span class="highlight">休みましょう</span>。<span class="highlight">コーヒー</span>を<span class="highlight">飲みませんか</span>。
+        </div>
+        
+        <div class="dialogue-box clerk-dialog" style="border-color:var(--color-cafe);">
+            <strong>👩🏻 店員：</strong>いらっしゃいませ。お<span class="highlight">飲み物</span>は<span class="highlight">いかがですか</span>。
+        </div>
+
+        <div class="grid">
+            <div class="card" style="border-color:var(--color-cafe);">
+                <span class="icon">☕</span>
+                <span class="name">コーヒー</span>
+                <span class="price">350円</span>
+                <span style="font-size:0.9em;">いつも<span class="highlight">飲みます</span>。</span>
+                <button class="btn-buy" style="background:var(--color-cafe);" onclick="buy('コーヒー', 350)">注文します</button>
+            </div>
+            <div class="card" style="border-color:var(--color-cafe);">
+                <span class="icon">🧋</span>
+                <span class="name">タピオカ</span>
+                <span class="price">600円</span>
+                <span style="font-size:0.9em;">とても<span class="highlight">人気があります</span>。</span>
+                <button class="btn-buy" style="background:var(--color-cafe);" onclick="buy('タピオカ', 600)">注文します</button>
+            </div>
+            <div class="card" style="border-color:var(--color-cafe);">
+                <span class="icon">🍰</span>
+                <span class="name">ケーキ</span>
+                <span class="price">450円</span>
+                <span style="font-size:0.9em;"><span class="highlight">新品です</span>よ。</span>
+                <button class="btn-buy" style="background:var(--color-cafe);" onclick="buy('ケーキ', 450)">注文します</button>
+            </div>
+            <div class="card" style="border-color:var(--color-cafe);">
+                <span class="icon">🍦</span>
+                <span class="name">アイスクリーム</span>
+                <span class="price">200円</span>
+                <span style="font-size:0.9em;"><span class="highlight">メロン味</span>です。</span>
+                <button class="btn-buy" style="background:var(--color-cafe);" onclick="buy('アイスクリーム', 200)">注文します</button>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<div class="footer">
+    <div>
+        <strong>所持金:</strong> <span id="wallet" style="color:#e74c3c; font-size:1.2em;">4,000</span> 円<br>
+        <span style="font-size:0.8em; color:#666;" id="bag">買ったもの: なし</span>
+    </div>
+    <div class="footer-buttons">
+        <button id="prev-btn" class="nav-btn prev-stage-btn" onclick="previousStage()" style="display:none;">前の売り場へ戻ります ⬅</button>
+        <button id="next-btn" class="nav-btn next-stage-btn" style="background:var(--color-elec);" onclick="nextStage()">次の売り場へ行きます ➡</button>
+    </div>
+</div>
+
+<script>
+    // --- 游戏数据 (最終版) ---
+    const DB = {
+        food: {
+            fruit: [
+                { name: 'りんご', price: 150, icon: '🍎', desc: '安いです。' },
+                { name: 'バナナ', price: 100, icon: '🍌', desc: 'よく買います。' },
+                { name: 'キウイ', price: 120, icon: '🥝', desc: '甘いです。' },
+                { name: '桃', price: 300, icon: '🍑', desc: '美味しいです。' },
+                { name: 'マンゴ', price: 450, icon: '🥭', desc: '少し高いです。' },
+                { name: 'メロン', price: 800, icon: '🍈', desc: '一番高いです。' },
+                { name: 'スイカ', price: 700, icon: '🍉', desc: '大きいです。' },
+                { name: 'イチゴ', price: 500, icon: '🍓', desc: '甘酸っぱいです。', unit: '箱' } 
+            ],
+            veg: [
+                { name: 'トマト', price: 200, icon: '🍅', desc: 'サラダにいいです。' },
+                { name: 'キャベツ', price: 180, icon: '🥬', desc: '安くて大きいです。' },
+                { name: '人参', price: 120, icon: '🥕', desc: 'ほとんど毎日食べます。' }
+            ],
+            meat: [
+                { name: '牛肉', price: 800, icon: '🥩', desc: '豚肉より高いです。' },
+                { name: '鶏肉', price: 450, icon: '🍗', desc: '安くておいしいです。' },
+                { name: 'サーモン', price: 700, icon: '🍣', desc: '刺身にします。' }
+            ],
+            drink: [
+                { name: 'ミネラルウオーター', price: 100, icon: '💧', desc: 'いつも飲みます。' },
+                { name: '水', price: 80, icon: '🧊', desc: '一番安いです。' },
+                { name: 'ヨーグルト', price: 150, icon: '🥛', desc: '朝ご飯にいいです。' },
+                { name: 'ウーロン茶', price: 120, icon: '🫖', desc: '全然飲みません。' },
+                { name: '牛乳', price: 250, icon: '🍼', desc: '子供が飲みます。' }
+            ]
+        },
+        daily: {
+            cosme: [
+                { name: 'ファンデーション', price: 2500, icon: '✨', desc: '新しいです。' },
+                { name: '化粧水', price: 1800, icon: '🧴', desc: 'とても便利です。' }
+            ],
+            clean: [
+                { name: '歯磨き', price: 300, icon: '🦷', desc: '毎日使います。' },
+                { name: 'シャンプー', price: 800, icon: '🚿', desc: 'いい匂いです。' },
+                { name: 'タオル', price: 400, icon: '🧺', desc: 'このタオルは丈夫です。' } 
+            ],
+            accessory: [
+                { name: '靴下', price: 500, icon: '🧦', desc: 'とても安いです。' },
+                { name: 'ハンカチ', price: 200, icon: '⬜', desc: '小さいです。' },
+                { name: 'ネクタイ', price: 3000, icon: '👔', desc: '時々使います。' }
+            ]
+        }
+    };
+
+    // --- 游戏状态 ---
+    var money = 4000; 
+    var items = [];
+    var stage = 1;
+    const sceneOrder = ['scene-electronics', 'scene-food', 'scene-daily', 'scene-cafe'];
+    const stageInfo = [
+        { title: '🏢 家電＆文具売り場', color: 'var(--color-elec)' },
+        { title: '🥦 スーパーマーケット', color: 'var(--color-food)', init: () => renderGrid('food-grid', DB.food.fruit, getSceneColor('food')) },
+        { title: '🧴 ドラッグストア', color: 'var(--color-daily)', init: () => renderGrid('daily-grid', DB.daily.cosme, getSceneColor('daily')) },
+        { title: '☕ 喫茶店 (休憩)', color: 'var(--color-cafe)' }
+    ];
+
+    // --- 辅助函数 ---
+    function updateUI() {
+        document.getElementById('wallet').innerText = money.toLocaleString();
+        document.getElementById('bag').innerText = '買ったもの: ' + (items.length > 0 ? items.join(', ') : 'なし');
+        
+        // 修正: 导航按钮状态の更新
+        document.getElementById('prev-btn').style.display = stage > 1 ? 'block' : 'none';
+        document.getElementById('next-btn').innerText = stage < 4 ? '次の売り場へ行きます ➡' : '会計へ行きます (Checkout)';
+    }
+
+    // 购买逻辑
+    function buy(itemName, itemPrice, quantity = 1) {
+        let totalCost = itemPrice * quantity;
+        
+        if (money >= totalCost) {
+            money -= totalCost;
+            items.push(itemName + (quantity > 1 ? ` x${quantity}` : ''));
+            updateUI();
+            alert(itemName + ' を買いました。\n残りは ' + money.toLocaleString() + '円 です。');
+        } else {
+            alert('お金が足りません！ (Not enough money)\nこれは高すぎます。');
+        }
+    }
+
+    // 数量词输入功能
+    function promptQuantity(itemName, itemPrice, unit = '個') {
+        let input = prompt(`「${itemName}を何${unit}ください」? (数字を入力してください)`);
+        let quantity = parseInt(input);
+        
+        if (isNaN(quantity) || quantity <= 0) {
+            alert("すみません、もう一度お願いします。");
+            return;
+        }
+        
+        alert(`学生: 「${itemName}を ${quantity}${unit} ください。」`);
+        buy(itemName, itemPrice, quantity);
+    }
+    
+    // HTML除去
+    function cleanAlert(htmlContent) {
+        return htmlContent.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, '');
+    }
+
+    // 角色互动逻辑
+    function interact(who, item, type) {
+        let message = '';
+        
+        if (who === 'clerk') {
+            if (item === 'ノートパソコン') {
+                message = `👩🏻 店員：このノートパソコンは機能がとても簡単で便利です。`;
+            }
+        } else if (who === 'friend') {
+             if (item === 'ボールペン') {
+                message = `🧑‍🤝‍🧑 友：この青いボールペンはデザインがきれいです。これを買いませんか。`; 
+            }
+        }
+        
+        if (message) {
+            alert(cleanAlert(message.replace('👩🏻 店員：', '店員: ').replace('🧑‍🤝‍🧑 友：', '友達: ')));
+        }
+    }
+
+    // 动态生成商品卡片
+    function renderGrid(containerId, data, color) {
+        const grid = document.getElementById(containerId);
+        grid.innerHTML = '';
+        data.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.style.borderColor = color;
+            
+            let unit = item.unit || '個';
+            let btnText = `これを買います`;
+            let btnAction = `buy('${item.name}', ${item.price})`;
+
+            // 水果类は promptQuantityを使用
+            if (containerId === 'food-grid' && (item.unit || ['りんご', 'バナナ', 'キウイ', '桃', 'マンゴ', 'メロン', 'スイカ'].includes(item.name))) {
+                 btnText = `〜${unit}をください`;
+                 btnAction = `promptQuantity('${item.name}', ${item.price}, '${unit}')`;
+            }
+
+            card.innerHTML = `
+                <span class="icon">${item.icon}</span>
+                <span class="name">${item.name}</span>
+                <span class="price">${item.price.toLocaleString()}円</span>
+                <span style="font-size:0.9em; height: 35px;">${cleanAlert(item.desc)}</span>
+                <button class="btn-buy" style="background:${color};" onclick="${btnAction}">${btnText}</button>
+            `;
+            grid.appendChild(card);
+        });
+    }
+    
+    // Tab 切换逻辑
+    function changeTab(scene, category, event) {
+        const tabsContainer = document.getElementById(`${scene}-tabs`);
+        tabsContainer.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+            btn.style.background = '#ddd'; 
+        });
+        
+        event.target.classList.add('active');
+        event.target.style.background = getSceneColor(scene); 
+        
+        renderGrid(`${scene}-grid`, DB[scene][category], getSceneColor(scene));
+    }
+
+    function getSceneColor(scene) {
+        if (scene === 'food') return 'var(--color-food)';
+        if (scene === 'daily') return 'var(--color-daily)';
+        if (scene === 'cafe') return 'var(--color-cafe)';
+        return 'var(--color-elec)';
+    }
+
+    // --- 核心：场景切换機能 (Next) ---
+    function nextStage() {
+        if (stage === 4) {
+            finishGame();
+            return;
+        }
+        
+        stage++;
+        changeScene(stage);
+    }
+
+    // --- 核心：场景切换機能 (Previous) ---
+    function previousStage() {
+        if (stage === 1) return;
+        stage--;
+        changeScene(stage);
+    }
+    
+    // 核心切换逻辑
+    function changeScene(newStage) {
+        document.querySelectorAll('.scene').forEach(s => s.style.display = 'none');
+        
+        const info = stageInfo[newStage - 1];
+        const sceneId = sceneOrder[newStage - 1];
+        const nextSceneElement = document.getElementById(sceneId);
+
+        if (info.init) {
+            info.init(); 
+        }
+        
+        document.getElementById('page-title').innerText = info.title;
+        document.getElementById('next-btn').style.background = info.color;
+        
+        const tabContainer = document.getElementById(`${sceneId}-tabs`);
+        if(tabContainer) {
+             tabContainer.querySelectorAll('.tab-btn.active').forEach(btn => btn.style.background = info.color);
+        }
+
+        nextSceneElement.style.display = 'block';
+        window.scrollTo(0, 0);
+        
+        alert(info.title + 'へ行きます！'); 
+        
+        updateUI();
+    }
+
+    // 游戏结束结算
+    function finishGame() {
+        let totalSpent = 4000- money;
+        let message = "🎉 買い物終了です！\n\n";
+        message += "【買ったもの】:\n" + items.join('\n') + "\n";
+        message += "【総支払額】: " + totalSpent.toLocaleString() + "円\n";
+        message += "【残金】: " + money.toLocaleString() + "円\n\n";
+        message += "お疲れ様でした！また遊びに来てください。";
+        
+        alert(message);
+        document.getElementById('next-btn').innerText = 'リセットします (Reset)';
+        document.getElementById('next-btn').onclick = () => window.location.reload(); 
+        document.getElementById('prev-btn').style.display = 'none';
+    }
+    
+    // 初始化UI
+    document.addEventListener('DOMContentLoaded', () => {
+        updateUI();
+    });
+</script>
+
+</body>
+</html>
